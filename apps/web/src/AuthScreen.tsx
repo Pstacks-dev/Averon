@@ -13,7 +13,7 @@ export default function AuthScreen({ initialMode = "signin", onBackToLanding }: 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const title = mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : mode === "reset" ? "Choose a new password" : mode === "otp" ? "Sign in with email" : "Welcome back";
-  const subtitle = mode === "signup" ? "Start bringing your business operations together." : mode === "forgot" ? "We'll email you a secure link to reset your password." : mode === "reset" ? "Use a new password for your Averon account." : mode === "otp" ? "We'll send a one-time code to your email address." : "Sign in to continue to your workspace.";
+  const subtitle = mode === "signup" ? "Start bringing your business operations together." : mode === "forgot" ? "We'll email you a secure link to reset your password." : mode === "reset" ? "Use a new password for your Averon account." : mode === "otp" ? "We'll send a secure sign-in link to your email address." : "Sign in to continue to your workspace.";
   const switchMode = (next: Mode) => { setMode(next); setError(""); setMessage(""); setPassword(""); };
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
