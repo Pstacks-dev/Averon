@@ -1,77 +1,76 @@
-import { ArrowRight, ArrowUpRight, Check, Menu, X, CalendarDays, FileText, CreditCard, Package, BriefcaseBusiness, ShieldCheck, Users, Activity } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu, X, CalendarDays, FileText, CreditCard, Package, BriefcaseBusiness, ShieldCheck, Users } from "lucide-react";
 import { useState } from "react";
 import BrandMark from "./BrandMark";
 
 const modules = [
-  { number: "01", title: "Appointments", text: "Every booking, request and schedule in its place.", icon: CalendarDays },
-  { number: "02", title: "Quotations", text: "Turn conversations into clear scopes and estimates.", icon: FileText },
-  { number: "03", title: "Payments", text: "See what has landed, what is due and what comes next.", icon: CreditCard },
-  { number: "04", title: "Inventory", text: "Keep materials and availability in view before work begins.", icon: Package },
-  { number: "05", title: "Job management", text: "Move each commitment from accepted quote to delivery.", icon: BriefcaseBusiness },
-  { number: "06", title: "Client approvals", text: "Share deliverables and keep decisions attached to the work.", icon: ShieldCheck },
-  { number: "07", title: "Customer intelligence", text: "Keep the history, context and next conversation together.", icon: Users },
+  { number: "01", title: "Appointments", text: "Keep enquiries, bookings and schedules in one place.", icon: CalendarDays },
+  { number: "02", title: "Quotations", text: "Set out the work, agree the scope and record the price.", icon: FileText },
+  { number: "03", title: "Payments", text: "Keep payment records alongside the work they belong to.", icon: CreditCard },
+  { number: "04", title: "Inventory", text: "Know what materials and items are available.", icon: Package },
+  { number: "05", title: "Job management", text: "Track accepted work through to completion.", icon: BriefcaseBusiness },
+  { number: "06", title: "Client approvals", text: "Keep deliverables and client decisions together.", icon: ShieldCheck },
+  { number: "07", title: "Customer records", text: "Keep useful customer details and history close at hand.", icon: Users },
+];
+
+const stages = [
+  ["01", "A request comes in", "Capture what the customer needs."],
+  ["02", "The work is agreed", "Prepare a quotation and record the decision."],
+  ["03", "The job moves forward", "Keep payment, materials and delivery in view."],
+  ["04", "The relationship continues", "Save the outcome and the next conversation."],
 ];
 
 export default function LandingPage({ onGetStarted, onSignIn }: { onGetStarted: () => void; onSignIn: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  return <main className="landing landing-v2" id="top">
-    <header className="landing-nav">
-      <a className="landing-brand" href="#top" aria-label="Averon home"><BrandMark/><b>averon<span>®</span></b></a>
-      <nav className={menuOpen ? "landing-links open" : "landing-links"}>
-        <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a><a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a><a href="#about" onClick={() => setMenuOpen(false)}>Our approach</a>
-        <button className="mobile-nav-cta" onClick={onGetStarted}>Open your workspace <ArrowUpRight size={15}/></button>
+  return <main className="landing av-home" id="top">
+    <header className="av-nav">
+      <a className="av-brand" href="#top" aria-label="Averon home"><BrandMark/><span>averon<sup>®</sup></span></a>
+      <nav className={menuOpen ? "av-nav-links is-open" : "av-nav-links"}>
+        <a href="#platform" onClick={() => setMenuOpen(false)}>Platform</a>
+        <a href="#how" onClick={() => setMenuOpen(false)}>How it works</a>
+        <a href="#principles" onClick={() => setMenuOpen(false)}>Why Averon</a>
+        <button className="av-mobile-start" onClick={onGetStarted}>Open your workspace <ArrowUpRight size={15}/></button>
       </nav>
-      <div className="landing-actions"><button className="nav-signin" onClick={onSignIn}>Sign in</button><button className="nav-cta" onClick={onGetStarted}>Get started <ArrowUpRight size={15}/></button></div>
-      <button className="menu-toggle" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
+      <div className="av-nav-actions"><button className="av-signin" onClick={onSignIn}>Sign in</button><button className="av-start" onClick={onGetStarted}>Get started <ArrowUpRight size={15}/></button></div>
+      <button className="av-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
 
-    <section className="hero-v2">
-      <div className="hero-grain"/>
-      <div className="hero-v2-copy">
-        <div className="hero-kicker"><span/> THE BUSINESS OPERATING SPACE</div>
-        <h1>Good business<br/>is <em>connected.</em></h1>
-        <p>Customers, money, schedules and delivery should never feel like separate businesses. Bring the moving parts together — and keep the whole picture in view.</p>
-        <div className="hero-actions"><button className="hero-primary" onClick={onGetStarted}>Build your workspace <ArrowRight size={17}/></button><a className="hero-secondary" href="#platform">Explore Averon <ArrowUpRight size={16}/></a></div>
-        <div className="hero-proof"><span className="proof-mark"><Check size={13}/></span><span>One connected flow, from first enquiry to finished work.</span></div>
+    <section className="av-hero">
+      <div className="av-hero-copy">
+        <span className="av-eyebrow"><i/> BUSINESS OPERATIONS, WITHOUT THE FRAGMENTATION</span>
+        <h1>Keep the work<br/>moving. <em>Keep it<br/>all connected.</em></h1>
+        <p>Customer requests, quotations, payments, stock and jobs belong to the same story. Averon brings those everyday parts of running a service business into one workspace.</p>
+        <div className="av-hero-actions"><button onClick={onGetStarted}>Open your workspace <ArrowRight size={17}/></button><a href="#platform">See what’s inside <ArrowUpRight size={16}/></a></div>
+        <div className="av-hero-note"><span>01</span><p>One customer record. A clearer view of every next step.</p></div>
       </div>
-      <div className="hero-v2-art" aria-label="Illustration of connected business operations">
-        <div className="hero-coordinate">AV / 001 — OPERATIONS, IN MOTION</div>
-        <div className="hero-ring ring-a"/><div className="hero-ring ring-b"/>
-        <div className="ops-board">
-          <div className="ops-board-top"><span className="ops-live"><i/> WORKSPACE PREVIEW</span><span>OVERVIEW <ArrowUpRight size={12}/></span></div>
-          <div className="ops-board-title"><div><small>MONDAY, 09:41</small><h3>The work, at a glance.</h3></div><BrandMark/></div>
-          <div className="ops-summary">
-            <div><span>Customers</span><b>01</b><small>One shared record</small></div>
-            <div><span>Work in progress</span><b>02</b><small>Connected stages</small></div>
-            <div><span>Next action</span><b>03</b><small>Always in context</small></div>
-          </div>
-          <div className="ops-flow-label"><span>THE CUSTOMER JOURNEY</span><span>01 — 04</span></div>
-          <div className="ops-flow">
-            <div className="ops-node active"><span>01</span><b>Request</b><small>Captured</small></div><div className="ops-connector"/>
-            <div className="ops-node"><span>02</span><b>Quote</b><small>Prepared</small></div><div className="ops-connector"/>
-            <div className="ops-node"><span>03</span><b>Deliver</b><small>In motion</small></div><div className="ops-connector"/>
-            <div className="ops-node"><span>04</span><b>Retain</b><small>Connected</small></div>
-          </div>
-          <div className="ops-board-foot"><span><Activity size={14}/> CONTEXT CARRIES FORWARD</span><span>AVERON / SYSTEM</span></div>
+      <div className="av-hero-visual" aria-label="Illustration of a connected customer workflow">
+        <div className="av-visual-head"><span>THE WORK, CONNECTED</span><span>AV / 01</span></div>
+        <div className="av-paper">
+          <div className="av-paper-top"><span>FROM ENQUIRY TO DELIVERY</span><BrandMark/></div>
+          <div className="av-paper-title">A job has a story.</div>
+          <p className="av-paper-desc">Keep the details with the work as it moves forward.</p>
+          <div className="av-timeline">{stages.map(([n, title, desc], i) => <div className="av-timeline-row" key={n}><span className={i === 0 ? "av-step-no current" : "av-step-no"}>{n}</span><div><b>{title}</b><small>{desc}</small></div><span className="av-step-line"/></div>)}</div>
+          <div className="av-paper-foot"><span>ONE CONTINUOUS CUSTOMER JOURNEY</span><span>AVERON</span></div>
         </div>
-        <div className="hero-stamp"><span>ONE</span><b>connected<br/>business</b><i>↗</i></div>
-        <div className="hero-side-note">LESS ADMINISTRATION<br/>MORE MOMENTUM</div>
+        <div className="av-visual-caption">A BETTER HANDLE ON THE DETAILS.</div>
       </div>
-      <div className="hero-bottomline"><span>DESIGNED FOR THE WAY WORK ACTUALLY HAPPENS</span><span>01 / 07 — ONE PLATFORM, MANY MOVING PARTS</span></div>
+      <div className="av-hero-bottom"><span>MADE FOR THE DAY-TO-DAY OF RUNNING A BUSINESS</span><span>APPOINTMENTS / QUOTES / PAYMENTS / JOBS</span></div>
     </section>
 
-    <section className="manifesto-strip"><span className="manifesto-index">A / THE IDEA</span><p>One customer. One clear history. <em>Every next step connected.</em></p><span className="manifesto-arrow">↓</span></section>
+    <section className="av-statement"><span>THE IDEA</span><p>Less time joining the dots.<br/><em>More time doing the work.</em></p><span className="av-statement-mark">A.</span></section>
 
-    <section className="landing-section platform-v2" id="platform">
-      <div className="section-heading-v2"><div><span className="section-kicker">THE PLATFORM / 01—07</span><h2>Everything has<br/>a place. <em>Nothing<br/>loses its thread.</em></h2></div><div className="section-intro-v2"><span className="section-index">BUILT TO WORK AS ONE</span><p>Averon connects the everyday systems behind a business. Start with what you need, then bring more of your operation into the same picture.</p><a href="#workflow">See how the pieces connect <ArrowUpRight size={15}/></a></div></div>
-      <div className="module-grid-v2">{modules.map((item, index) => { const Icon = item.icon; return <article className={index === 0 ? "module-card-v2 module-featured" : "module-card-v2"} key={item.number}><div className="module-card-top"><span>{item.number} / MODULE</span><Icon size={19}/></div><h3>{item.title}</h3><p>{item.text}</p><div className="module-card-bottom"><span>PART OF THE WHOLE</span><ArrowUpRight size={16}/></div></article>; })}</div>
+    <section className="av-platform" id="platform">
+      <div className="av-section-top"><div><span className="av-eyebrow">THE PLATFORM / 07 AREAS</span><h2>All the moving parts.<br/><em>One place to manage them.</em></h2></div><p>Averon is organised around the work a service business handles every day. Use the areas that matter to your operation and keep related information together.</p></div>
+      <div className="av-module-list">{modules.map((item) => { const Icon = item.icon; return <article className="av-module" key={item.number}><span className="av-module-number">{item.number}</span><Icon size={20} strokeWidth={1.5}/><div><h3>{item.title}</h3><p>{item.text}</p></div><ArrowUpRight className="av-module-arrow" size={17}/></article>; })}</div>
     </section>
 
-    <section className="workflow-v2" id="workflow"><div className="workflow-v2-left"><span className="section-kicker">THE CONNECTIVE TISSUE / 02</span><h2>From first hello<br/>to <em>work well done.</em></h2><p>A request becomes a quote. A quote becomes a job. The customer context travels with it, so your team can move forward without starting from zero.</p><button className="hero-primary" onClick={onGetStarted}>Start with the essentials <ArrowRight size={16}/></button><div className="workflow-aside-note">A BETTER VIEW OF THE WHOLE.<br/>A CLEARER NEXT STEP.</div></div><div className="workflow-v2-list">{[["01","Capture","A request arrives. The customer story begins."],["02","Agree","Scope, quotation and payment stay connected."],["03","Deliver","Jobs, materials and approvals move together."],["04","Continue","Feedback and follow-up keep the relationship alive."]].map(([n,t,d])=><div className="workflow-v2-row" key={n}><span>{n}</span><div><b>{t}</b><small>{d}</small></div><ArrowUpRight size={17}/></div>)}</div></section>
+    <section className="av-how" id="how">
+      <div className="av-how-copy"><span className="av-eyebrow">A SIMPLE WAY TO FOLLOW THE WORK</span><h2>From the first<br/>message to the<br/><em>finished job.</em></h2><p>When the details live in different places, it is easy to lose track of what was agreed or what needs to happen next. Averon is designed to keep the customer and the work in context as each stage progresses.</p><button onClick={onGetStarted}>Get started with Averon <ArrowRight size={16}/></button></div>
+      <div className="av-how-steps">{stages.map(([n, title, desc]) => <div className="av-how-step" key={n}><span>{n}</span><div><b>{title}</b><p>{desc}</p></div><ArrowUpRight size={17}/></div>)}</div>
+    </section>
 
-    <section className="about-v2" id="about"><div className="about-v2-mark"><BrandMark/><span>AV / PRINCIPLE 001</span></div><div className="about-v2-copy"><span className="section-kicker">A MORE HUMAN WAY TO OPERATE</span><h2>Less chasing.<br/><em>More knowing.</em></h2><p>Averon is being built around a simple belief: running a business should feel like moving work forward, not keeping disconnected tools in sync.</p><button className="about-link" onClick={onGetStarted}>Make room for better work <ArrowRight size={16}/></button></div></section>
+    <section className="av-principle" id="principles"><div className="av-principle-mark"><BrandMark/><span>BUILT AROUND THE WORK</span></div><div><span className="av-eyebrow">WHY AVERON</span><h2>Your business is<br/><em>more than a list of tools.</em></h2><p>Running a business means keeping promises: to customers, to your team and to the people waiting for the work to be done. Averon is being built to make those commitments easier to see and manage.</p><button onClick={onGetStarted}>Take a look inside <ArrowRight size={16}/></button></div></section>
 
-    <section className="closing-v2"><div className="closing-orbit"/><span className="section-kicker">YOUR BUSINESS, IN ONE PICTURE</span><h2>Bring it<br/><em>together.</em></h2><p>Start with a clearer workspace. Build from there.</p><button className="closing-button" onClick={onGetStarted}>Get started with Averon <ArrowUpRight size={17}/></button><span className="closing-code">AV / EVERY OPERATION. ONE PLATFORM.</span></section>
-    <footer className="landing-footer landing-footer-v2"><a className="landing-brand" href="#top"><BrandMark/><b>averon<span>®</span></b></a><span>Every operation. One platform.</span><button onClick={onSignIn}>Sign in <ArrowUpRight size={14}/></button><small>© {new Date().getFullYear()} Averon. All rights reserved.</small></footer>
+    <section className="av-close"><span className="av-eyebrow">A CLEARER PLACE TO RUN THE WORK</span><h2>Bring your<br/><em>work together.</em></h2><p>Start with a workspace built around the way business actually happens.</p><button onClick={onGetStarted}>Get started <ArrowUpRight size={17}/></button></section>
+    <footer className="av-footer"><a className="av-brand" href="#top"><BrandMark/><span>averon<sup>®</sup></span></a><p>Every operation. One platform.</p><button onClick={onSignIn}>Sign in <ArrowUpRight size={14}/></button><small>© {new Date().getFullYear()} Averon. All rights reserved.</small></footer>
   </main>;
 }
