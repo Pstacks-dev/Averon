@@ -1,1 +1,25 @@
-import {Hono} from "hono";import {cors} from "hono/cors";const app=new Hono();app.use("*",cors({origin:process.env.WEB_ORIGIN??"http://localhost:5173",allowHeaders:["Content-Type","Authorization","X-Organization-Id"],allowMethods:["GET","POST","PATCH","DELETE","OPTIONS"],credentials:true}));app.get("/health",c=>c.json({status:"ok",service:"averon-api",runtime:"bun",timestamp:new Date().toISOString()}));const api=new Hono();api.get("/",c=>c.json({name:"Averon API",version:"1.0.0",modules:["customers","appointments","quotations","payments","inventory","jobs","approvals","retention"]}));app.route("/api/v1",api);const port=Number(process.env.PORT??3001);console.log(`Averon API listening on http://localhost:${port}`);export default {port,fetch:app.fetch};
+import {Hono} from "hono";
+import {cors} from "hono/cors";
+import {createClient} from "@supabase/supabase-js";
+type Variables={authUser:{id:string;email:string|null}};
+const app=new Hono();
+app.use("*",cors({origin:process.env.WEB_ORIGIN??"http://localhost:5173",allowHeaders:["Content-Type","Authorization","X-Organization-Id"],allowMethods:["GET","POST","PATCH","DELETE","OPTIONS"],credentials:true}));
+app.get("/health",c=>c.json({status:"ok",service:"averon-api",runtime:"bun",timestamp:new Date().toISOString()}));
+const api=new Hono<{Variables:Variables}>();
+api.get("/",c=>c.json({name:"Averon API",version:"1.0.0",modules:["customers","appointments","quotations","payments","inventory","jobs","approvals","retention"]}));
+api.get("/me",async c=>{
+ const authorization=c.req.header("Authorization");
+ const token=authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+ if(!token)return c.json({error:"A valid bearer token is required"},401);
+ const url=process.env.SUPABASE_URL;
+ const key=process.env.SUPABASE_PUBLISHABLE_KEY??process.env.SUPABASE_ANON_KEY;
+ if(!url||!key)return c.json({error:"Authentication service is not configured"},503);
+ const authClient=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const{data,error}=await authClient.auth.getUser(token);
+ if(error||!data.user)return c.json({error:"Invalid or expired access token"},401);
+ return c.json({user:{id:data.user.id,email:data.user.email??null}});
+});
+app.route("/api/v1",api);
+const port=Number(process.env.PORT??3001);
+console.log(`Averon API listening on http://localhost:${port}`);
+export default {port,fetch:app.fetch};
