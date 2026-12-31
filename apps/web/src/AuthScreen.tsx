@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import BrandMark from "./BrandMark";
 
 type Mode = "signin" | "signup" | "forgot" | "reset" | "otp";
 export default function AuthScreen({ initialMode = "signin", onBackToLanding }: { initialMode?: Mode; onBackToLanding?: () => void }) {
@@ -49,8 +50,8 @@ export default function AuthScreen({ initialMode = "signin", onBackToLanding }: 
     } finally { setBusy(false); }
   }
   return <main className="auth-page">
-    <section className="auth-aside"><div className="auth-brand"><span className="brandmark">A</span><b>averon</b></div><div className="auth-message"><span className="eyebrow"><Sparkles size={14}/> BUSINESS, IN SYNC</span><h1>Make room for<br/><em>better work.</em></h1><p>One calm, connected place to manage customers, jobs, money and the work in between.</p><div className="auth-points"><span><CheckCircle2/> One connected workspace</span><span><CheckCircle2/> Clear view of every operation</span><span><CheckCircle2/> Built to grow with your business</span></div></div><small className="auth-foot">AVERON · EVERY OPERATION. ONE PLATFORM.</small></section>
-    <section className="auth-main"><div className="auth-card"><button className="auth-back-home" type="button" onClick={onBackToLanding}><ArrowLeft size={15}/> Back to Averon</button><div className="auth-mobile-brand"><span className="brandmark">A</span><b>averon</b></div><div className="auth-icon"><ShieldCheck size={22}/></div><h2>{title}</h2><p className="auth-subtitle">{subtitle}</p>
+    <section className="auth-aside"><div className="auth-brand"><BrandMark /><b>averon</b></div><div className="auth-message"><span className="eyebrow"><Sparkles size={14}/> BUSINESS, IN SYNC</span><h1>Make room for<br/><em>better work.</em></h1><p>One calm, connected place to manage customers, jobs, money and the work in between.</p><div className="auth-points"><span><CheckCircle2/> One connected workspace</span><span><CheckCircle2/> Clear view of every operation</span><span><CheckCircle2/> Built to grow with your business</span></div></div><small className="auth-foot">AVERON · EVERY OPERATION. ONE PLATFORM.</small></section>
+    <section className="auth-main"><div className="auth-card"><button className="auth-back-home" type="button" onClick={onBackToLanding}><ArrowLeft size={15}/> Back to Averon</button><div className="auth-mobile-brand"><BrandMark /><b>averon</b></div><div className="auth-icon"><ShieldCheck size={22}/></div><h2>{title}</h2><p className="auth-subtitle">{subtitle}</p>
       {!supabase && <div className="auth-warning">Supabase connection details are missing. Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>.</div>}
       {mode !== "otp" && mode !== "forgot" && mode !== "reset" && <div className="auth-divider"><span>or use a passwordless link</span></div>}
       <form onSubmit={submit}>
