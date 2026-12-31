@@ -28,3 +28,8 @@ The app uses the root URL as the email-confirmation and password-recovery return
 ## Local run
 
 Copy the values above into apps/web/.env.local, then run bun install and bun run dev:web from the repository root.
+
+
+## API token verification
+
+The API exposes GET /api/v1/me. Send the signed-in user's access token as an Authorization: Bearer <access-token> header. The API validates the token by calling Supabase Auth getUser(jwt); it does not trust user-supplied IDs or editable user metadata. The route returns only the verified user ID and email. It is a proof-of-identity endpoint, not an organization authorization check.
