@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import Dashboard from "./Dashboard";
 import AuthScreen from "./AuthScreen";
 import LandingPage from "./LandingPage";
+import BrandMark from "./BrandMark";
 import { supabase } from "./lib/supabase";
 
 type AuthMode = "signin" | "signup";
@@ -78,7 +79,7 @@ export default function App() {
     setAuthMode(null);
   };
 
-  if (loading) return <div className="auth-loading"><span className="brandmark">A</span><p>Loading your secure workspace…</p></div>;
+  if (loading) return <div className="auth-loading"><BrandMark /><p>Loading your secure workspace…</p></div>;
   if (session && resetMode) return <AuthScreen initialMode="reset" onBackToLanding={goHome} />;
   if (session) return <Dashboard email={session.user.email ?? "Averon user"} onSignOut={async () => { await supabase?.auth.signOut(); goHome(); }} />;
   if (!authMode) return <LandingPage onGetStarted={() => openAuth("signup")} onSignIn={() => openAuth("signin")} />;
