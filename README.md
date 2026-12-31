@@ -21,9 +21,3 @@ A modular business operations workspace for appointments, quotations, payments, 
 Email/password sign-up and sign-in, email confirmation return handling, password recovery, persistent sessions and sign-out are implemented with Supabase Auth. The API also exposes GET /api/v1/me, which verifies a bearer access token with Supabase Auth before returning the authenticated user identity.
 
 See docs/AUTH_SETUP.md for project configuration and redirect URL setup.
-
-## Current scope
-The dashboard uses sample metrics; organization onboarding, membership/role enforcement, customer CRUD and the remaining business workflows are not yet implemented. The API identity endpoint does not by itself grant access to tenant data.
-
-## Security
-Only use a Supabase publishable key in browser variables. Never expose the service-role key. Add organization membership checks and test row-level security before adding tenant-scoped API routes or deploying production data.
