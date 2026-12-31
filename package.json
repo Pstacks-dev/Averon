@@ -1,1 +1,0 @@
-{"name":"averon","private":true,"workspaces":["apps/*","packages/*"],"scripts":{"dev:web":"bun --cwd apps/web dev","dev:api":"bun --cwd apps/api dev","typecheck":"bun --filter '*' typecheck","build":"bun --filter '*' build"}}
