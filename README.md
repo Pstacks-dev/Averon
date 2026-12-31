@@ -23,7 +23,7 @@ Email/password sign-up and sign-in, email confirmation return handling, password
 See docs/AUTH_SETUP.md for project configuration and redirect URL setup.
 
 ## Current scope
-This repository is still an MVP scaffold. The dashboard uses sample metrics; organization onboarding, membership/role enforcement, customer CRUD and the remaining business workflows are not yet implemented. The API identity endpoint does not by itself grant access to tenant data.
+The dashboard uses sample metrics; organization onboarding, membership/role enforcement, customer CRUD and the remaining business workflows are not yet implemented. The API identity endpoint does not by itself grant access to tenant data.
 
 ## Security
 Only use a Supabase publishable key in browser variables. Never expose the service-role key. Add organization membership checks and test row-level security before adding tenant-scoped API routes or deploying production data.
