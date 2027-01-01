@@ -1,28 +1,53 @@
 # Averon authentication setup
 
-The web app includes email/password sign-up, sign-in, sign-out, email confirmation handling, password-reset email and password update after recovery. Supabase owns credentials and session persistence; Averon does not store passwords.
+Averon uses two authentication methods:
+
+- Email one-time password (OTP): users receive a six-digit code and verify it in the app. No password or magic-link redirect is used.
+- Google OAuth: users authenticate with Google and return to the current Averon origin.
+
+Supabase owns credentials and session persistence; Averon does not store passwords.
 
 ## Connected Supabase project
 
 - Project: Averon
 - Project reference: `pcraxvrmgmyaszceshbu`
 - Project URL: `https://pcraxvrmgmyaszceshbu.supabase.co`
-- Region: Mumbai (Asia-Pacific)
 
-The Vercel project is connected to `Pstacks-dev/Averon`. Its frontend environment has `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` configured for Production, Preview and Development. The publishable key is public by design; no service-role key is used by the browser.
+The Vercel frontend uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The publishable key is public by design; never put a service-role or secret key in browser code.
 
-## Authentication URL configuration
+## Enable email OTP
 
-In Supabase Dashboard → Authentication → URL Configuration, set:
+In Supabase Dashboard → Authentication → Providers → Email:
+
+1. Keep the Email provider enabled.
+2. OTP sign-in uses Supabase's email OTP flow. In Authentication → Email Templates, set the **Magic Link** (or applicable OTP) template body to display the code using `{{ .Token }}`, rather than relying on `{{ .ConfirmationURL }}`.
+3. Keep the OTP expiry and rate limits at appropriate values.
+
+The app calls `signInWithOtp` and then `verifyOtp({ email, token, type: "email" })`. `shouldCreateUser: true` allows the same flow to register new users and sign in existing users.
+
+## Enable Google OAuth
+
+Google OAuth requires credentials from a Google Cloud project:
+
+1. In Google Cloud Console, create or select a project and configure the OAuth consent screen.
+2. Create an OAuth client ID with application type **Web application**.
+3. Add this authorized redirect URI exactly:
+   `https://pcraxvrmgmyaszceshbu.supabase.co/auth/v1/callback`
+4. In Supabase Dashboard → Authentication → Providers → Google, enable Google and enter the Google Client ID and Client Secret.
+5. Save the provider configuration.
+
+Keep the Client Secret in Supabase only. Do not add it to Vercel frontend environment variables or commit it to Git.
+
+## URL configuration
+
+In Supabase Dashboard → Authentication → URL Configuration:
 
 - Site URL: `https://averon-beta.vercel.app`
 - Additional Redirect URLs:
   - `http://localhost:5173/**`
   - `https://averon-beta.vercel.app/**`
 
-The app uses the current origin as the email-confirmation and password-recovery return destination. The Supabase client persists sessions, refreshes tokens and detects auth callbacks. The app exchanges PKCE auth codes when present and switches to the password-update screen for recovery events.
-
-In Authentication → Providers → Email, keep email/password sign-in enabled and email confirmation enabled. Supabase's default email sender has restrictive delivery limits; configure a custom SMTP provider before inviting real users at scale.
+The Google OAuth flow returns to the current origin. The Supabase client persists sessions, refreshes tokens and detects auth callbacks. The app exchanges PKCE auth codes when present.
 
 ## Local run
 
@@ -37,8 +62,8 @@ Then run `bun install` and `bun run dev:web` from the repository root.
 
 ## API token verification
 
-The API exposes `GET /api/v1/me`. Send the signed-in user's access token as an `Authorization: Bearer <access-token>` header. The API validates the token by calling Supabase Auth `getUser(jwt)`; it does not trust user-supplied IDs or editable user metadata. The route returns only the verified user ID and email. It is a proof-of-identity endpoint, not an organization authorization check.
+The API exposes `GET /api/v1/me`. Send the signed-in user's access token as an `Authorization: Bearer <access-token>` header. The API validates the token through Supabase Auth `getUser(jwt)`; it does not trust user-supplied IDs or editable user metadata.
 
 ## Tenant access
 
-Organization onboarding and membership creation are not yet wired into the signup UI. The database includes organizations, memberships and the business modules with row-level security. A signed-up user does not receive tenant access until the app creates an organization and an owner membership for that user.
+Organization onboarding and membership creation are not yet wired into the signup UI. The database includes organizations, memberships and business modules with row-level security. A signed-up user does not receive tenant access until the app creates an organization and an owner membership for that user.
