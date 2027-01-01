@@ -1,54 +1,63 @@
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Menu, X, CalendarDays, FileText, CreditCard, Package, BriefcaseBusiness, ShieldCheck, Users, Search, Bell, Plus, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu, X, Users, CalendarDays, FileText, CreditCard, Package, BriefcaseBusiness, ShieldCheck, Check } from "lucide-react";
 import BrandMark from "./BrandMark";
+import "./LandingPage.css";
 
-const areas = [
-  {id:"customers",name:"Customers",icon:Users,kicker:"THE RELATIONSHIP",title:"Know the customer before the next conversation.",copy:"Keep contact details, requests and previous work together, so every interaction starts with context.",sample:"Customer records",rows:[["Adeola Interiors","Repeat customer","Last job · ₦240,000"],["Northstar Dental","New enquiry","Callback requested"],["Mira Foods","Active customer","3 quotations"]]},
-  {id:"appointments",name:"Appointments",icon:CalendarDays,kicker:"THE CALENDAR",title:"Make the next commitment visible.",copy:"Bring requests and scheduled visits into a clearer view. See what is coming up and what needs attention.",sample:"Upcoming appointments",rows:[["Site inspection","Today · 10:30","Adeola Interiors"],["Initial consultation","Today · 14:00","Northstar Dental"],["Installation visit","Tomorrow · 09:00","Mira Foods"]]},
-  {id:"quotations",name:"Quotations",icon:FileText,kicker:"THE AGREEMENT",title:"Put the scope and price in writing.",copy:"Prepare a clear breakdown of the work, keep the decision attached to the customer and see what is waiting.",sample:"Recent quotations",rows:[["QT-0248","Awaiting response","₦485,000"],["QT-0247","Accepted","₦210,000"],["QT-0246","Draft","₦96,500"]]},
-  {id:"payments",name:"Payments",icon:CreditCard,kicker:"THE RECORD",title:"See what has been paid and what remains.",copy:"Keep payment records connected to the work they relate to, rather than scattered across separate notes.",sample:"Payment activity",rows:[["INV-0182","Payment received","₦85,000"],["INV-0181","Part payment","₦120,000"],["INV-0179","Outstanding","₦42,000"]]},
-  {id:"inventory",name:"Inventory",icon:Package,kicker:"THE MATERIALS",title:"Keep an eye on what the job needs.",copy:"Track items and stock movements alongside the work, so material availability is part of the same picture.",sample:"Stock overview",rows:[["Copper cable · 2.5mm","In stock","42 units"],["LED panel · 24W","Low stock","6 units"],["PVC conduit · 20mm","In stock","118 units"]]},
-  {id:"jobs",name:"Jobs",icon:BriefcaseBusiness,kicker:"THE DELIVERY",title:"Move accepted work towards completion.",copy:"Give each job a place for its status, assigned work and next action, from the first step to delivery.",sample:"Active jobs",rows:[["Office fit-out","In progress","Due 04 Jan"],["Generator servicing","Scheduled","Due 05 Jan"],["Shop renovation","Awaiting materials","Due 08 Jan"]]},
-  {id:"approvals",name:"Approvals",icon:ShieldCheck,kicker:"THE HANDOVER",title:"Keep decisions with the deliverable.",copy:"Keep files, client feedback and approval decisions close to the work they belong to.",sample:"Waiting for approval",rows:[["Final layout","Awaiting client","Sent 30 Dec"],["Installation photos","Approved","29 Dec"],["Revised estimate","Changes requested","28 Dec"]]}
+const modules = [
+  { id:"overview", name:"Overview", icon:BriefcaseBusiness },
+  { id:"customers", name:"Customers", icon:Users },
+  { id:"appointments", name:"Appointments", icon:CalendarDays },
+  { id:"quotations", name:"Quotations", icon:FileText },
+  { id:"payments", name:"Payments", icon:CreditCard },
+  { id:"inventory", name:"Inventory", icon:Package },
+  { id:"jobs", name:"Jobs", icon:BriefcaseBusiness },
+  { id:"approvals", name:"Approvals", icon:ShieldCheck }
 ];
-const stages=[["01","A customer gets in touch","The request and customer record begin together."],["02","You agree what happens next","A visit, a quotation and the decision stay connected."],["03","The work gets done","Payments, materials and job progress have their place."],["04","You close the loop","The handover and customer history are there for next time."]];
-
-function ProductWindow({active,setActive}:{active:string;setActive:(id:string)=>void}){
- const area=areas.find(a=>a.id===active)||areas[0];
- return <div className="avp-window">
-  <aside className="avp-sidebar"><div className="avp-brand"><BrandMark/><b>averon</b></div><div className="avp-workspace">WORKSPACE <ChevronDown size={10}/></div>
-   <nav>{areas.map(a=>{const I=a.icon;return <button key={a.id} className={active===a.id?"on":""} onClick={()=>setActive(a.id)}><I size={13}/>{a.name}</button>})}</nav>
-   <div className="avp-user"><span>AO</span><div><b>Alex Okafor</b><small>Workspace owner</small></div></div>
-  </aside>
-  <div className="avp-main"><div className="avp-top"><span>Workspace <i>/</i> {area.name}</span><div><Search size={13}/><Bell size={13}/><b>AO</b></div></div>
-   <div className="avp-content"><small className="avp-demo">ILLUSTRATIVE PRODUCT PREVIEW · SAMPLE DATA</small><div className="avp-heading"><div><label>{area.kicker}</label><h3>{area.sample}</h3></div><button><Plus size={12}/> New</button></div><p>{area.copy}</p>
-    <div className="avp-table"><div className="avp-table-head"><span>NAME / REFERENCE</span><span>STATUS</span><span>DETAIL</span></div>{area.rows.map((r,i)=><div className="avp-row" key={r[0]}><b>{r[0]}</b><span><i className={i===0?"amber":i===1?"green":"grey"}/>{r[1]}</span><span>{r[2]}</span></div>)}</div>
-    <div className="avp-foot"><span>● WORKSPACE VIEW</span><span>PREVIEW ONLY</span></div>
-   </div>
+const samples:Record<string,{title:string;eyebrow:string;description:string;stats:[string,string,string][];rows:[string,string,string][]}> = {
+  overview:{title:"Good afternoon, Alex",eyebrow:"YOUR BUSINESS AT A GLANCE",description:"A clear view of the work moving through your business.",stats:[["Open jobs","12",""],["Awaiting payment","₦840k",""],["New enquiries","08",""]],rows:[["Office fit-out","In progress","Today"],["Site inspection","Scheduled","Tomorrow"],["QT-0248","Awaiting response","Quotation"]]},
+  customers:{title:"Customer relationships",eyebrow:"PEOPLE & HISTORY",description:"Keep every conversation connected to the work.",stats:[["Customers","248",""],["New this month","18",""],["Returning","64%",""]],rows:[["Adeola Interiors","Active","Customer"],["Northstar Dental","New enquiry","Customer"],["Mira Foods","Returning","Customer"]]},
+  appointments:{title:"Upcoming appointments",eyebrow:"YOUR CALENDAR",description:"See the next commitment and who it belongs to.",stats:[["Today","06",""],["This week","21",""],["To confirm","03",""]],rows:[["Site inspection","Confirmed","10:30"],["Initial consultation","To confirm","14:00"],["Installation visit","Confirmed","Tomorrow"]]},
+  quotations:{title:"Quotation activity",eyebrow:"SCOPE & AGREEMENT",description:"Keep scope, pricing and customer decisions together.",stats:[["Drafts","04",""],["Awaiting reply","07",""],["Accepted","16",""]],rows:[["QT-0248","Awaiting response","₦485,000"],["QT-0247","Accepted","₦210,000"],["QT-0246","Draft","₦96,500"]]},
+  payments:{title:"Payment overview",eyebrow:"MONEY IN MOTION",description:"Know what has arrived and what still needs attention.",stats:[["Received","₦2.4m",""],["Outstanding","₦840k",""],["Part-paid","05",""]],rows:[["INV-0182","Received","₦85,000"],["INV-0181","Part payment","₦120,000"],["INV-0179","Outstanding","₦42,000"]]},
+  inventory:{title:"Inventory overview",eyebrow:"STOCK & MATERIALS",description:"Keep material availability visible alongside the work.",stats:[["Items tracked","132",""],["Low stock","06",""],["Movements","28",""]],rows:[["Copper cable · 2.5mm","In stock","42 units"],["LED panel · 24W","Low stock","6 units"],["PVC conduit · 20mm","In stock","118 units"]]},
+  jobs:{title:"Work in progress",eyebrow:"DELIVERY & OPERATIONS",description:"Move accepted work through to a clear handover.",stats:[["Active jobs","12",""],["Due this week","04",""],["On hold","02",""]],rows:[["Office fit-out","In progress","04 Jan"],["Generator servicing","Scheduled","05 Jan"],["Shop renovation","Awaiting materials","08 Jan"]]},
+  approvals:{title:"Client approvals",eyebrow:"REVIEW & HANDOVER",description:"Keep feedback and sign-off close to the deliverable.",stats:[["Awaiting review","03",""],["Approved","18",""],["Changes asked","02",""]],rows:[["Final layout","Awaiting client","Today"],["Installation photos","Approved","29 Dec"],["Revised estimate","Changes requested","28 Dec"]]}
+};
+const capabilities = [
+  ["01","Customer records","A reliable history of people, requests and previous work."],
+  ["02","Appointments","A shared view of visits, meetings and what comes next."],
+  ["03","Quotations","Clear scopes, itemised costs and customer decisions."],
+  ["04","Payments","Payment records connected to the work they belong to."],
+  ["05","Inventory","Stock levels and material movements in context."],
+  ["06","Job management","A practical view of active work and next actions."],
+  ["07","Client approvals","Deliverables, feedback and sign-off in one thread."]
+];
+const flow = [
+  ["01","A request comes in","A customer and their enquiry start with context.","INCOMING"],
+  ["02","The work is agreed","Appointments, quotations and decisions stay connected.","AGREED"],
+  ["03","The job moves forward","Payments, materials and progress remain visible.","IN PROGRESS"],
+  ["04","The work is handed over","Approvals and customer history are ready for next time.","COMPLETE"]
+];
+function WorkspacePreview({active,setActive}:{active:string;setActive:(v:string)=>void}){
+ const data=samples[active]||samples.overview;
+ return <div className="av2-stage" id="product">
+  <div className="av2-stagehead"><span>AVERON / WORKSPACE</span><span>PRODUCT VIEW&nbsp; 01</span></div>
+  <div className="av2-app">
+   <aside className="av2-appside"><div className="av2-appbrand"><BrandMark/>averon</div><div className="av2-appcaption">WORKSPACE</div><nav className="av2-appnav">{modules.map(m=>{const Icon=m.icon;return <button key={m.id} className={active===m.id?"active":""} onClick={()=>setActive(m.id)}><Icon size={12}/>{m.name}</button>})}</nav><div className="av2-appuser"><span className="av2-avatar">AO</span><span>Alex Okafor</span></div></aside>
+   <div className="av2-appbody"><div className="av2-apptop"><span>Workspace&nbsp; / &nbsp;{modules.find(m=>m.id===active)?.name}</span><span><Check size={12}/> All changes saved</span></div><div className="av2-appintro"><small>{data.eyebrow}</small><h3>{data.title}</h3><p>{data.description}</p></div><div className="av2-appstats">{data.stats.map(s=><div className="av2-stat" key={s[0]}><small>{s[0]}</small><strong>{s[1]}</strong></div>)}</div><div className="av2-applist"><div className="av2-applisthead"><span>RECORD</span><span>STATUS</span><span>DETAIL</span></div>{data.rows.map((r,i)=><div className="av2-appline" key={r[0]}><b>{r[0]}</b><span className={`av2-status ${i===1?"pending":""}`}>{r[1]}</span><span>{r[2]}</span></div>)}</div></div>
   </div>
- </div>;
+  <div className="av2-stagefoot"><span>ILLUSTRATIVE INTERFACE · SAMPLE DATA</span><span>DESIGNED AROUND THE WORK</span></div>
+ </div>
 }
 export default function LandingPage({onGetStarted,onSignIn}:{onGetStarted:()=>void;onSignIn:()=>void}){
- const [active,setActive]=useState("customers");const [menu,setMenu]=useState(false);
- return <main className="landing avp-site" id="top">
-  <header className="avp-nav"><a href="#top" className="avp-wordmark"><BrandMark/><b>averon</b><sup>®</sup></a>
-   <nav className={menu?"avp-links open":"avp-links"}><a href="#product" onClick={()=>setMenu(false)}>Product</a><a href="#capabilities" onClick={()=>setMenu(false)}>Capabilities</a><a href="#workflow" onClick={()=>setMenu(false)}>How it works</a><button className="avp-mobile-cta" onClick={onGetStarted}>Open workspace <ArrowUpRight size={14}/></button></nav>
-   <div className="avp-actions"><button onClick={onSignIn}>Sign in</button><button className="avp-cta" onClick={onGetStarted}>Open workspace <ArrowUpRight size={14}/></button></div><button className="avp-menu" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button>
-  </header>
-  <section className="avp-hero">
-   <div className="avp-topline"><span>INDEPENDENT BUSINESS SOFTWARE</span><span>01 — 04</span></div>
-   <div className="avp-hero-grid"><div className="avp-copy"><div className="avp-kicker"><i/> THE OPERATING DESK FOR SERVICE BUSINESSES</div><h1>Run the work.<br/><em>Not the paperwork.</em></h1><p>Averon brings customer records, appointments, quotations, payments, stock and jobs into one connected workspace.</p><div className="avp-buttons"><button onClick={onGetStarted}>Enter your workspace <ArrowUpRight size={16}/></button><a href="#product">Explore the product <ArrowRight size={15}/></a></div><div className="avp-note"><span>BUILT FOR THE DETAILS THAT KEEP A BUSINESS MOVING</span><span>NG / GLOBAL</span></div></div>
-    <div className="avp-showcase" id="product"><div className="avp-showcase-label"><span>AVERON / WORKSPACE PREVIEW</span><span>FIG. 01</span></div><ProductWindow active={active} setActive={setActive}/><div className="avp-caption"><b>01</b> A closer look at the day-to-day.</div></div>
-   </div><div className="avp-under-hero"><span>ONE CUSTOMER</span><i/><span>ONE CONTINUOUS RECORD</span><i/><span>EVERY NEXT STEP</span></div>
-  </section>
-  <section className="avp-manifesto"><span className="avp-index">A / THE PROBLEM</span><div><p>Enquiries in one place. Quotes in another. Payments in a spreadsheet.</p><h2>It shouldn't take five tools<br/><em>to run one job.</em></h2></div><small>THE COST ISN'T JUST TIME.<br/>IT'S THE DETAILS THAT GET LOST.</small></section>
-  <section className="avp-capabilities" id="capabilities"><div className="avp-cap-head"><div><span className="avp-index">B / THE WORKSPACE</span><h2>Everything has<br/><em>its proper place.</em></h2></div><p>Seven connected areas. Each handles a practical part of running the business, without losing sight of the customer or the job.</p></div>
-   <div className="avp-cap-layout"><div className="avp-cap-list">{areas.map((a,i)=>{const I=a.icon;return <button key={a.id} onClick={()=>setActive(a.id)} className={active===a.id?"active":""}><span>0{i+1}</span><I size={17}/><b>{a.name}</b><ArrowUpRight size={15}/></button>})}</div>
-    <div className="avp-cap-detail"><div><span>{areas.find(a=>a.id===active)?.kicker}</span><span>AV / 0{areas.findIndex(a=>a.id===active)+1}</span></div><h3>{areas.find(a=>a.id===active)?.title}</h3><p>{areas.find(a=>a.id===active)?.copy}</p><button onClick={onGetStarted}>Open workspace <ArrowRight size={15}/></button><div className="avp-watermark"><BrandMark/></div></div>
-   </div>
-  </section>
-  <section className="avp-workflow" id="workflow"><div className="avp-work-copy"><span className="avp-index">C / ONE CONTINUOUS THREAD</span><h2>Follow a job<br/><em>from hello to done.</em></h2><p>The customer shouldn't become a new record every time the work changes hands. Averon is designed around the full sequence, not isolated tasks.</p></div><div className="avp-stages">{stages.map((s,i)=><article key={s[0]}><span>{s[0]}</span><div><h3>{s[1]}</h3><p>{s[2]}</p></div><small>{["INCOMING","AGREED","IN PROGRESS","COMPLETE"][i]}</small><ArrowUpRight size={15}/></article>)}</div></section>
-  <section className="avp-close"><div className="avp-close-top"><BrandMark/><span>AVERON / BUSINESS OPERATIONS</span></div><div className="avp-close-main"><span className="avp-index">D / YOUR NEXT WORKSPACE</span><h2>Make room for<br/><em>the real work.</em></h2><p>Give the details of your business one place to live.</p><button onClick={onGetStarted}>Open Averon <ArrowUpRight size={16}/></button></div><div className="avp-close-foot"><span>AVERON</span><span>EVERY OPERATION. ONE PLATFORM.</span><span>© {new Date().getFullYear()}</span></div></section>
-  <footer className="avp-footer"><a href="#top" className="avp-wordmark"><BrandMark/><b>averon</b><sup>®</sup></a><span>Business, with fewer loose ends.</span><button onClick={onSignIn}>Sign in <ArrowUpRight size={14}/></button></footer>
- </main>;
+ const [active,setActive]=useState("overview");const [menuOpen,setMenuOpen]=useState(false);
+ return <main className="av2" id="top">
+  <header className="av2-nav"><a className="av2-logo" href="#top"><BrandMark/><strong>averon</strong></a><nav className={menuOpen?"av2-navlinks open":"av2-navlinks"}><a href="#product" onClick={()=>setMenuOpen(false)}>Product</a><a href="#capabilities" onClick={()=>setMenuOpen(false)}>Capabilities</a><a href="#approach" onClick={()=>setMenuOpen(false)}>Approach</a></nav><div className="av2-navright"><button className="av2-login" onClick={onSignIn}>Sign in</button><button className="av2-start" onClick={onGetStarted}>Open workspace <ArrowUpRight size={14}/></button><button className="av2-menu" aria-label="Toggle navigation" onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={20}/>:<Menu size={20}/>}</button></div></header>
+  <section className="av2-hero"><div><div className="av2-eyebrow">A calmer way to run a business</div><h1>Good work,<br/><span>well managed.</span></h1><p className="av2-lead">Averon brings the moving parts of your business into one considered workspace — from the first customer enquiry to the final handover.</p><div className="av2-heroactions"><button className="av2-start" onClick={onGetStarted}>Get started <ArrowUpRight size={15}/></button><a className="av2-textlink" href="#product">Explore the workspace <ArrowRight size={14}/></a></div><div className="av2-meta"><span>BUILT FOR SERVICE BUSINESSES</span><span>ONE CONNECTED WORKSPACE</span></div></div><WorkspacePreview active={active} setActive={setActive}/></section>
+  <section className="av2-introband"><div className="av2-introinner"><span className="av2-index">A BETTER OPERATING RHYTHM</span><p>Less time piecing information together. <em>More time doing the work that matters.</em></p></div></section>
+  <section className="av2-section" id="capabilities"><div className="av2-sectionhead"><div><div className="av2-eyebrow">The workspace</div><h2>Every detail,<br/>in its right place.</h2></div><p>One connected set of tools for the practical work behind a well-run service business. Move between the details without losing the bigger picture.</p></div><div className="av2-capgrid">{capabilities.map(c=><article className="av2-cap" key={c[0]}><small>{c[0]}</small><h3>{c[1]}</h3><p>{c[2]}</p></article>)}</div></section>
+  <section className="av2-flow" id="approach"><div className="av2-flowinner"><div className="av2-flowcopy"><div className="av2-eyebrow">One continuous record</div><h2>From first hello<br/>to work complete.</h2><p>Business activity rarely happens in neat, separate boxes. Averon is designed to keep the customer, the agreement and the delivery connected as work moves forward.</p></div><div className="av2-flowlist">{flow.map(s=><article className="av2-flowrow" key={s[0]}><span>{s[0]}</span><div><h3>{s[1]}</h3><p>{s[2]}</p></div><small>{s[3]}</small></article>)}</div></div></section>
+  <section className="av2-final"><div className="av2-eyebrow">A clearer way forward</div><h2>Make space for<br/><em>better work.</em></h2><p>Bring the day-to-day into one place with Averon.</p><button className="av2-start" onClick={onGetStarted}>Enter your workspace <ArrowUpRight size={15}/></button></section>
+  <footer className="av2-footer"><a className="av2-logo" href="#top"><BrandMark/><strong>averon</strong></a><span>Business, with fewer loose ends.</span><small>© {new Date().getFullYear()} AVERON</small><button onClick={onSignIn}>Sign in ↗</button></footer>
+ </main>
 }
