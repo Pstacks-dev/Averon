@@ -18,6 +18,6 @@ A modular business operations workspace for appointments, quotations, payments, 
 5. Open http://localhost:5173.
 
 ## Authentication
-Email/password sign-up and sign-in, email confirmation return handling, password recovery, persistent sessions and sign-out are implemented with Supabase Auth. The API also exposes GET /api/v1/me, which verifies a bearer access token with Supabase Auth before returning the authenticated user identity.
+Email OTP and Google OAuth are implemented in the frontend. Email OTP delivery and Google OAuth credentials must be configured in Supabase before those providers can be used. The first authenticated session is guided through workspace creation; organization membership is enforced by Supabase row-level security. The API also exposes GET /api/v1/me, which verifies a bearer access token with Supabase Auth before returning the authenticated user identity.
 
 See docs/AUTH_SETUP.md for project configuration and redirect URL setup.
