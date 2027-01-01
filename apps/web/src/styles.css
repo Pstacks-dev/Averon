@@ -287,3 +287,10 @@
 @keyframes av-skeleton-shimmer{0%{background-position:100% 0}100%{background-position:-120% 0}}
 @media(max-width:700px){.av-skeleton-nav{height:68px;padding:0 20px;gap:12px}.av-skeleton-navlinks{display:none}.av-skeleton-pill{margin-left:auto;width:96px;height:34px}.av-skeleton-hero{display:block;padding:58px 20px 40px}.av-skeleton-copy{gap:13px}.av-skeleton-title{height:48px}.av-skeleton-product{margin-top:42px;grid-template-columns:95px 1fr;min-height:320px;padding:12px}.av-skeleton-content{padding:17px 10px}.av-skeleton-lower{grid-template-columns:repeat(2,1fr);padding:22px}.av-skeleton-lower i{height:65px}}
 @media(prefers-reduced-motion:reduce){.av-skeleton-screen *{animation:none!important}}
+
+/* Circular progress indicator for authentication actions */
+.auth-loading-circle{display:inline-block;width:15px;height:15px;flex:0 0 15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:auth-circle-spin .7s linear infinite;vertical-align:middle}
+.auth-submit:disabled .auth-loading-circle{opacity:.95}
+.auth-switch button:disabled,.passwordless-link:disabled,.auth-back-home:disabled{opacity:.55;cursor:not-allowed}
+@keyframes auth-circle-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.auth-loading-circle{animation:none;border-right-color:currentColor;border-top-color:transparent}}
