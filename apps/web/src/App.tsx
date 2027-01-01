@@ -13,6 +13,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetMode, setResetMode] = useState(false);
+  const [organizationId, setOrganizationId] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<AuthMode | null>(() => {
     const path = window.location.pathname;
     return path === "/signup" ? "signup" : path === "/login" ? "signin" : null;
@@ -82,7 +83,8 @@ export default function App() {
 
   if (loading) return <main className="av-skeleton-screen" aria-label="Loading Averon" aria-busy="true"><header className="av-skeleton-nav"><span className="av-skeleton-logo"><i/><b/></span><span className="av-skeleton-navlinks"><i/><i/><i/></span><i className="av-skeleton-pill"/></header><section className="av-skeleton-hero"><div className="av-skeleton-copy"><i className="av-skeleton-line short"/><i className="av-skeleton-title"/><i className="av-skeleton-title medium"/><i className="av-skeleton-line long"/><i className="av-skeleton-line"/><i className="av-skeleton-button"/></div><div className="av-skeleton-product"><div className="av-skeleton-sidebar"><i/><i/><i/><i/><i/><i/></div><div className="av-skeleton-content"><i className="av-skeleton-line short"/><i className="av-skeleton-title small"/><div className="av-skeleton-stats"><i/><i/><i/></div><div className="av-skeleton-table"><i/><i/><i/><i/></div></div></div></section><section className="av-skeleton-lower"><i/><i/><i/><i/></section></main>;
   if (session && resetMode) return <AuthScreen initialMode="reset" onBackToLanding={goHome} />;
-  if (session) return <WorkspaceGate userId={session.user.id} onReady={(organizationId) => { window.history.replaceState({}, document.title, `/workspace/${organizationId}`); }} />;
+  if (session && !organizationId) return <WorkspaceGate userId={session.user.id} onReady={(id) => { setOrganizationId(id); window.history.replaceState({}, document.title, `/workspace/${id}`); }} />;
+  if (session) return <Dashboard email={session.user.email ?? "Averon user"} onSignOut={async () => { setOrganizationId(null); await supabase?.auth.signOut(); goHome(); }} />;
   if (!authMode) return <LandingPage onGetStarted={() => openAuth("signup")} onSignIn={() => openAuth("signin")} />;
   return <AuthScreen initialMode={authMode} onBackToLanding={goHome} />;
 }
