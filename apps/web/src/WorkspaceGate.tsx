@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Building2, ArrowRight, LoaderCircle } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import "./WorkspaceGate.css";
 
 type Membership = { organization_id: string; role: string; organizations: { id: string; name: string; currency_code: string } | null };
 
@@ -32,7 +33,7 @@ export default function WorkspaceGate({ userId, onReady }: { userId: string; onR
     }
     void load();
     return () => { active = false; };
-  }, [userId, onReady]);
+  }, [userId]);
 
   async function createWorkspace(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
