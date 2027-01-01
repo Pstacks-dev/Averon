@@ -8,7 +8,7 @@ type Mode = "signin" | "signup" | "verify";
 function LoadingCircle() {
   return <span className="auth-loading-circle" role="status" aria-label="Loading" />;
 }
-export default function AuthScreen({ initialMode = "signin", onBackToLanding }: { initialMode?: "signin" | "signup"; onBackToLanding?: () => void }) {
+export default function AuthScreen({ initialMode = "signin", onBackToLanding }: { initialMode?: "signin" | "signup" | "reset"; onBackToLanding?: () => void }) {
   const [mode, setMode] = useState<Mode>(initialMode === "signup" ? "signup" : "signin");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
