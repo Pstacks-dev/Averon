@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import BrandMark from "./BrandMark";
 import "./Dashboard.css";
 import CustomersModule from "./CustomersModule";
+import AppointmentsModule from "./AppointmentsModule";
 import { supabase } from "./lib/supabase";
 import { Activity, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, CreditCard, FileText, LayoutDashboard, LogOut, Menu, Package, RefreshCw, Search, Settings, ShieldCheck, Users, X } from "lucide-react";
 
@@ -70,7 +71,7 @@ export default function Dashboard({ email, organizationId, onSignOut }: { email:
       <section className="page">
         <div className="intro"><div><label>LIVE WORKSPACE DATA</label><h1>{active === "Overview" ? "Your business, in view." : active}</h1><p>{active === "Overview" ? "A current snapshot of activity across your workspace." : "This workspace module is being connected to live records."}</p></div><button className="primary" onClick={refresh} disabled={refreshing}><RefreshCw size={14}/> {refreshing ? "Refreshing…" : "Refresh data"}</button></div>
         {error && <div className="auth-error" role="alert">{error}</div>}
-        {active === "Customers" ? <CustomersModule organizationId={organizationId}/> : active === "Overview" ? <>
+        {active === "Customers" ? <CustomersModule organizationId={organizationId}/> : active === "Appointments" ? <AppointmentsModule organizationId={organizationId}/> : active === "Overview" ? <>
           <div className="metrics">{cards.map(([label, value, detail]) => <article className="metric" key={label}><small>{label}</small><strong>{value}</strong><p><span>{detail}</span></p></article>)}</div>
           <div className="columns">
             <article className="panel"><div className="panelhead"><div><h2>Quotation pipeline</h2><p>Value of draft and sent quotations</p></div></div><strong className="dashboard-total">{currency(metrics.outstanding)}</strong><p className="dashboard-note">This figure excludes accepted, rejected and expired quotations.</p></article>
