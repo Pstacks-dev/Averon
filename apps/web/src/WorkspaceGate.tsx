@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Building2, ArrowRight, LoaderCircle } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import "./WorkspaceGate.css";
@@ -35,7 +36,7 @@ export default function WorkspaceGate({ userId, onReady }: { userId: string; onR
     return () => { active = false; };
   }, [userId]);
 
-  async function createWorkspace(event: React.FormEvent<HTMLFormElement>) {
+  async function createWorkspace(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || saving) return;
     const cleanName = name.trim();
