@@ -4,6 +4,7 @@ import Dashboard from "./Dashboard";
 import AuthScreen from "./AuthScreen";
 import LandingPage from "./LandingPage";
 import BrandMark from "./BrandMark";
+import WorkspaceGate from "./WorkspaceGate";
 import { supabase } from "./lib/supabase";
 
 type AuthMode = "signin" | "signup";
@@ -81,7 +82,7 @@ export default function App() {
 
   if (loading) return <main className="av-skeleton-screen" aria-label="Loading Averon" aria-busy="true"><header className="av-skeleton-nav"><span className="av-skeleton-logo"><i/><b/></span><span className="av-skeleton-navlinks"><i/><i/><i/></span><i className="av-skeleton-pill"/></header><section className="av-skeleton-hero"><div className="av-skeleton-copy"><i className="av-skeleton-line short"/><i className="av-skeleton-title"/><i className="av-skeleton-title medium"/><i className="av-skeleton-line long"/><i className="av-skeleton-line"/><i className="av-skeleton-button"/></div><div className="av-skeleton-product"><div className="av-skeleton-sidebar"><i/><i/><i/><i/><i/><i/></div><div className="av-skeleton-content"><i className="av-skeleton-line short"/><i className="av-skeleton-title small"/><div className="av-skeleton-stats"><i/><i/><i/></div><div className="av-skeleton-table"><i/><i/><i/><i/></div></div></div></section><section className="av-skeleton-lower"><i/><i/><i/><i/></section></main>;
   if (session && resetMode) return <AuthScreen initialMode="reset" onBackToLanding={goHome} />;
-  if (session) return <Dashboard email={session.user.email ?? "Averon user"} onSignOut={async () => { await supabase?.auth.signOut(); goHome(); }} />;
+  if (session) return <WorkspaceGate userId={session.user.id} onReady={(organizationId) => { window.history.replaceState({}, document.title, `/workspace/${organizationId}`); }} />;
   if (!authMode) return <LandingPage onGetStarted={() => openAuth("signup")} onSignIn={() => openAuth("signin")} />;
   return <AuthScreen initialMode={authMode} onBackToLanding={goHome} />;
 }
