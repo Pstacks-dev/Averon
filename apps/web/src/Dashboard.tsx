@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import BrandMark from "./BrandMark";
+import "./Dashboard.css";
 import { supabase } from "./lib/supabase";
 import { Activity, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, CreditCard, FileText, LayoutDashboard, LogOut, Menu, Package, RefreshCw, Search, Settings, ShieldCheck, Users, X } from "lucide-react";
 
