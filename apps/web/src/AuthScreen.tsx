@@ -66,7 +66,7 @@ export default function AuthScreen({ initialMode = "signin", onBackToLanding }: 
         </form>
         <div className="auth-switch">{mode === "signin" ? "New to Averon?" : "Already have an account?"} <button disabled={busy} onClick={()=>switchMode(mode === "signin" ? "signup" : "signin")}>{mode === "signin" ? "Create an account" : "Sign in"}</button></div>
       </> : <form onSubmit={verifyCode}>
-        <label className="field"><span>6-digit code</span><div><input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g, "").slice(0,6))} placeholder="000000" required minLength={6} maxLength={6} disabled={busy}/></div></label>
+        <label className="field"><span>6-digit code</span><div><input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g, "").slice(0,6))} placeholder="000000" required minLength={6} maxLength={6} disabled={busy}/></div></label>
         {error && <div className="auth-error" role="alert">{error}</div>}{message && <div className="auth-success" role="status">{message}</div>}
         <button className="auth-submit" disabled={busy || code.length !== 6}>{busyAction === "verify" ? <><LoadingCircle/> Verifying…</> : <>Verify and continue <ArrowRight size={17}/></>}</button>
         <button type="button" className="passwordless-link" disabled={busy} onClick={()=>switchMode("signin")}>Use a different email</button>
