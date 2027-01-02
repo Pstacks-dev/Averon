@@ -4,7 +4,7 @@ Last updated: 2027-01-02
 
 ## Working in the deployed web app
 
-- Email OTP and Google OAuth client flows are implemented. Provider delivery/credentials remain dashboard configuration tasks.
+- Email OTP and Google OAuth client flows are implemented. Live provider delivery/credentials still require dashboard configuration and real-account testing.
 - Authenticated first-run workspace creation creates an organization and owner membership.
 - Dashboard metrics read live customers, appointments, jobs, payments and quotation totals from Supabase.
 - Customer directory: create, list, search, edit and archive/delete.
@@ -28,26 +28,52 @@ Last updated: 2027-01-02
 - Invitation links are not emailed automatically. The inviter must copy the generated link and send it to the invited person.
 - Membership changes and invitation actions run through narrowly scoped authenticated RPCs with server-side role checks. No service-role key is used in the browser.
 
+## Notifications
+
+- Added a private `public.notifications` table with RLS, user-scoped reads and read-state updates.
+- Existing-account invitees receive an in-app notification when invited.
+- The follow-up creator receives an in-app event when a follow-up is scheduled.
+- The dashboard bell now opens a notification center with unread counts, loading/error/empty states and mark-as-read actions.
+- Not implemented yet: outbound email notifications, notifications for invitees who do not yet have an account, and scheduled delivery at the follow-up due time. The current follow-up event is a scheduling confirmation, not a due-time reminder.
+
+## API service
+
+- The Hono API is now exported in a Vercel-compatible entrypoint; the local Bun server uses a separate entrypoint.
+- API routes include `GET /health`, `GET /ready`, `GET /` and `GET /api/v1/me`.
+- `/api/v1/me` validates the bearer token with Supabase Auth `getUser(jwt)`; missing, malformed and invalid tokens are rejected.
+- CORS uses an explicit comma-separated origin allowlist from `WEB_ORIGIN`; credentials are not enabled for this bearer-token API.
+- Added request IDs and generic error responses that avoid returning internal exception details.
+- Created the separate Vercel project `averon-api`, configured the Supabase URL and publishable key as server environment variables, disabled Vercel SSO protection for the public API, and deployed production.
+- Production API deployment is READY. Live `/health` returned `status: ok` and `/ready` returned `status: ready`.
+- Not yet verified: a successful `/api/v1/me` call using a real signed-in user's token, integration from the frontend, persistent/distributed API rate limiting, and business endpoints beyond identity verification. The current API is an identity/health foundation, not yet the backend for all business CRUD.
+
 ## Database and security
 
-- RLS is enabled on the new `organization_invitations` table and remains enabled on all existing organization/business tables.
+- RLS is enabled on `organization_invitations` and `notifications`; existing organization/business tables retain their current RLS policies.
 - Organization settings updates are restricted by column-level grants.
 - Business-record deletes are limited to active owners/admins; membership writes are limited to secure RPCs except for first-owner onboarding.
-- Security-definer RPCs use an empty search path and schema-qualified references. They validate the caller's active membership, role, invitation token and invitee email before privileged writes.
-- Supabase security checks still report the existing leaked-password-protection warning. The linter also flags authenticated-callable security-definer RPCs; these are intentional privileged endpoints with explicit caller/role checks, but should continue to receive security review.
+- Security-definer RPCs use an empty search path and schema-qualified references. The six workspace RPCs have caller/role checks, but remain flagged by Supabase's linter because authenticated users can execute security-definer functions. Review and consider moving privileged routines out of the exposed schema.
+- Supabase security checks still report leaked-password protection disabled. This is an outstanding Auth dashboard setting.
+- Organization isolation needs adversarial multi-account testing; RLS presence alone is not proof that all cross-tenant paths are safe.
+- Rate limiting, backup/restore, alerting/error monitoring and incident response have not been fully configured or verified.
 
 ## Automated validation
 
-- GitHub Actions run for commit `20d04b09cd37b0016ef2e7a90772fe39c6e90cd2`: dependency installation, workspace TypeScript checks and workspace builds all passed.
-- Supabase migrations for workspace settings, invitations, role enforcement, onboarding policy hardening, member listing and column-level grants were applied successfully to the Averon project.
-- Live database introspection confirmed the invitation table, RLS policies, authenticated-only RPC execute grants and owner/admin delete-policy coverage.
-- Vercel production deployment for the latest workspace-member UI commit (20d04b09cd37b0016ef2e7a90772fe39c6e90cd2) is READY. The later documentation-only commit triggered a separate production deployment that was still building at the time of this update.
-- No interactive multi-account invitation acceptance or member-role end-to-end test has been run yet; the live project currently has no workspace membership rows to exercise those paths.
+- GitHub Actions run [#55](https://github.com/Pstacks-dev/Averon/actions/runs/53283158590) passed for the latest application commit: dependency installation, workspace TypeScript checks, API tests and workspace production builds.
+- API tests cover health, readiness, missing/malformed bearer tokens and CORS allowlist behavior. They do not replace valid-token integration tests or browser-level end-to-end tests.
+- The notifications migration `20270102101309_notifications_in_app` was applied to the Averon Supabase project. Live introspection confirmed RLS is enabled and the two authenticated policies are present.
+- The Vercel frontend production deployment and the separate `averon-api` production deployment are both READY.
+- Live API checks confirmed `/health` and `/ready`; no real OTP email, Google OAuth, multi-account invitation, role escalation or full business workflow browser test has been completed.
 
-## Remaining implementation phases
+## Remaining production blockers
 
-1. Add document/file storage for deliverables and quotation exports.
-2. Add audit history and notifications.
-3. Deploy and monitor the Hono/Bun API service; verify its CORS and Supabase token validation against the live frontend.
-4. Add browser-level end-to-end tests for onboarding, invitation acceptance, role changes, CRUD workflows and failure states.
-5. Complete provider configuration and test OTP delivery and Google sign-in after the owner configures the providers directly in their dashboards.
+1. Configure a production SMTP sender and verify OTP delivery; configure Google OAuth client credentials and test the callback with real accounts.
+2. Review the six exposed security-definer RPC warnings and run adversarial multi-tenant/RLS tests with at least two independent accounts.
+3. Add due-time reminder scheduling and outbound email delivery; add notifications for users who register after an invitation is created.
+4. Implement persistent rate limiting for API routes and appropriate Auth provider rate limits/CAPTCHA as needed.
+5. Configure and test database backups, point-in-time recovery/restore, application error monitoring and alerting.
+6. Add browser E2E tests for auth, onboarding, invitation acceptance, role changes, permissions and CRUD failure states.
+7. Expand the Hono API beyond health/identity endpoints if the product architecture requires it to own business operations; currently business CRUD is performed directly through Supabase client + RLS.
+8. Complete file storage/exports and audit history.
+
+Do not mark Averon production-ready until these blockers have been addressed and verified.
