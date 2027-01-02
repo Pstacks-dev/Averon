@@ -70,7 +70,8 @@ export default function WorkspaceSettings({ organizationId }: { organizationId: 
     });
     if (inviteError) setError(inviteError.message);
     else {
-      const result = data as InviteResult;
+      const result = data as InviteResult | null;
+      if (!result?.token || result.token.length !== 64) { setError("The invitation was created but no valid link was returned. Refresh pending invitations before trying again."); setSaving(false); return; }
       const link = new URL("/", window.location.origin);
       link.searchParams.set("invite", result.token);
       setInviteLink(link.toString());
@@ -151,7 +152,7 @@ export default function WorkspaceSettings({ organizationId }: { organizationId: 
       <div className="ws-heading"><span className="ws-icon"><Users size={18}/></span><div><h2>People & access</h2><p>{members.length} active {members.length === 1 ? "member" : "members"} · Your role: <b>{myRole}</b></p></div><button className="ws-refresh" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh members"><RefreshCw size={15}/></button></div>
       <div className="ws-member-list">
         {members.length ? members.map(member => <div className="ws-member" key={member.id}><span className="ws-avatar">{member.role.slice(0,1).toUpperCase()}</span><div className="ws-member-meta"><b>{member.email ?? `Member ${member.user_id.slice(0,8)}`}</b><small>{member.role === "owner" ? "Workspace owner" : "Member ID"} · Joined {new Date(member.created_at).toLocaleDateString()}</small></div><span className="ws-role">{member.role}</span>
-          {canManage && member.role !== "owner" && (myRole === "owner" || member.role === "member") && <div className="ws-actions"><select aria-label="Member role" value={member.role} disabled={busyId === member.id || (myRole === "admin" && member.role !== "member")} onChange={e => void changeRole(member, e.target.value as "admin" | "member")}><option value="member">Member</option>{myRole === "owner" && <option value="admin">Admin</option>}</select><button onClick={() => void removeMember(member)} disabled={busyId === member.id} aria-label="Remove member"><Trash2 size={15}/></button></div>}
+          {canManage && member.role !== "owner" && (myRole === "owner" || member.role === "member") && <div className="ws-actions">{myRole === "owner" && <select aria-label="Member role" value={member.role} disabled={busyId === member.id} onChange={e => void changeRole(member, e.target.value as "admin" | "member")}><option value="member">Member</option><option value="admin">Admin</option></select>}<button onClick={() => void removeMember(member)} disabled={busyId === member.id} aria-label="Remove member"><Trash2 size={15}/></button></div>}
         </div>) : <div className="ws-empty">No active members were found for this workspace.</div>}
       </div>
       {myRole === "owner" && members.some(member => member.role !== "owner") && <form className="ws-transfer" onSubmit={transferOwnership}><div><b>Transfer ownership</b><p>Make another active member the owner. Your access will change to admin.</p></div><select aria-label="New workspace owner" value={newOwnerId} onChange={e => setNewOwnerId(e.target.value)} disabled={saving}><option value="">Choose a member</option>{members.filter(member => member.role !== "owner").map(member => <option key={member.user_id} value={member.user_id}>{member.email ?? `Member ${member.user_id.slice(0,8)}`} · {member.role}</option>)}</select><button className="ws-secondary" disabled={saving || !newOwnerId}>{saving ? "Transferring…" : "Transfer ownership"}</button></form>}
