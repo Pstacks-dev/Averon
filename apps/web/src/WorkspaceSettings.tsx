@@ -20,6 +20,7 @@ export default function WorkspaceSettings({ organizationId }: { organizationId: 
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState("");
   const [copied, setCopied] = useState(false);
+  const [newOwnerId, setNewOwnerId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -37,10 +38,11 @@ export default function WorkspaceSettings({ organizationId }: { organizationId: 
     else setOrganization(orgResult.data as Organization);
     if (memberResult.error) setError(memberResult.error.message);
     else setMembers(((memberResult.data ?? []) as Omit<Member, "id">[]).map(row => ({ ...row, id: row.user_id })));
-    if (!inviteResult.error) setInvitations((inviteResult.data ?? []) as Invitation[]);
+    if (inviteResult.error) setError(inviteResult.error.message);
+    else setInvitations((inviteResult.data ?? []) as Invitation[]);
     if (!userResult.error && userResult.data.user) {
       const mine = ((memberResult.data ?? []) as Member[]).find(row => row.user_id === userResult.data.user.id);
-      if (mine) setMyRole(mine.role);
+      setMyRole(mine?.role ?? "member");
     }
     setLoading(false);
   }, [organizationId]);
@@ -101,6 +103,18 @@ export default function WorkspaceSettings({ organizationId }: { organizationId: 
     setBusyId("");
   }
 
+  async function transferOwnership(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || myRole !== "owner" || !newOwnerId || saving) return;
+    const nextOwner = members.find(member => member.user_id === newOwnerId);
+    if (!nextOwner || !window.confirm(`Transfer workspace ownership to ${nextOwner.email ?? "this member"}? Your role will become admin.`)) return;
+    setSaving(true); setError(""); setNotice("");
+    const { error: transferError } = await supabase.rpc("transfer_org_ownership", { target_organization_id: organizationId, new_owner_user_id: newOwnerId });
+    if (transferError) setError(transferError.message);
+    else { setNewOwnerId(""); setNotice("Workspace ownership transferred."); await load(); }
+    setSaving(false);
+  }
+
   async function revokeInvitation(invitation: Invitation) {
     if (!supabase) return;
     setBusyId(invitation.id); setError(""); setNotice("");
@@ -137,9 +151,10 @@ export default function WorkspaceSettings({ organizationId }: { organizationId: 
       <div className="ws-heading"><span className="ws-icon"><Users size={18}/></span><div><h2>People & access</h2><p>{members.length} active {members.length === 1 ? "member" : "members"} · Your role: <b>{myRole}</b></p></div><button className="ws-refresh" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh members"><RefreshCw size={15}/></button></div>
       <div className="ws-member-list">
         {members.length ? members.map(member => <div className="ws-member" key={member.id}><span className="ws-avatar">{member.role.slice(0,1).toUpperCase()}</span><div className="ws-member-meta"><b>{member.email ?? `Member ${member.user_id.slice(0,8)}`}</b><small>{member.role === "owner" ? "Workspace owner" : "Member ID"} · Joined {new Date(member.created_at).toLocaleDateString()}</small></div><span className="ws-role">{member.role}</span>
-          {canManage && member.role !== "owner" && <div className="ws-actions"><select aria-label="Member role" value={member.role} disabled={busyId === member.id || (myRole === "admin" && member.role !== "member")} onChange={e => void changeRole(member, e.target.value as "admin" | "member")}><option value="member">Member</option>{myRole === "owner" && <option value="admin">Admin</option>}</select><button onClick={() => void removeMember(member)} disabled={busyId === member.id} aria-label="Remove member"><Trash2 size={15}/></button></div>}
+          {canManage && member.role !== "owner" && (myRole === "owner" || member.role === "member") && <div className="ws-actions"><select aria-label="Member role" value={member.role} disabled={busyId === member.id || (myRole === "admin" && member.role !== "member")} onChange={e => void changeRole(member, e.target.value as "admin" | "member")}><option value="member">Member</option>{myRole === "owner" && <option value="admin">Admin</option>}</select><button onClick={() => void removeMember(member)} disabled={busyId === member.id} aria-label="Remove member"><Trash2 size={15}/></button></div>}
         </div>) : <div className="ws-empty">No active members were found for this workspace.</div>}
       </div>
+      {myRole === "owner" && members.some(member => member.user_id !== members.find(m => m.role === "owner")?.user_id) && <form className="ws-transfer" onSubmit={transferOwnership}><div><b>Transfer ownership</b><p>Make another active member the owner. Your access will change to admin.</p></div><select aria-label="New workspace owner" value={newOwnerId} onChange={e => setNewOwnerId(e.target.value)} disabled={saving}><option value="">Choose a member</option>{members.filter(member => member.role !== "owner").map(member => <option key={member.user_id} value={member.user_id}>{member.email ?? `Member ${member.user_id.slice(0,8)}`} · {member.role}</option>)}</select><button className="ws-secondary" disabled={saving || !newOwnerId}>{saving ? "Transferring…" : "Transfer ownership"}</button></form>}
       {canManage && <div className="ws-invite">
         <h3><MailPlus size={16}/> Invite someone</h3>
         <form className="ws-invite-form" onSubmit={createInvitation}>
