@@ -4,7 +4,7 @@ import { supabase } from "./lib/supabase";
 import "./WorkspaceSettings.css";
 
 type Organization = { id: string; name: string; currency_code: string; timezone: string };
-type Member = { id: string; user_id: string; role: "owner" | "admin" | "member"; status: string; created_at: string };
+type Member = { id: string; user_id: string; email: string | null; role: "owner" | "admin" | "member"; status: string; created_at: string };
 type Invitation = { id: string; email: string; role: "admin" | "member"; expires_at: string; accepted_at: string | null; revoked_at: string | null };
 type InviteResult = { id: string; token: string; expires_at: string };
 
@@ -29,14 +29,14 @@ export default function WorkspaceSettings({ organizationId }: { organizationId: 
     setError("");
     const [orgResult, memberResult, inviteResult, userResult] = await Promise.all([
       supabase.from("organizations").select("id,name,currency_code,timezone").eq("id", organizationId).single(),
-      supabase.from("organization_memberships").select("id,user_id,role,status,created_at").eq("organization_id", organizationId).eq("status", "active").order("created_at", { ascending: true }),
+      supabase.rpc("list_org_members", { target_organization_id: organizationId }),
       supabase.from("organization_invitations").select("id,email,role,expires_at,accepted_at,revoked_at").eq("organization_id", organizationId).is("accepted_at", null).is("revoked_at", null).order("created_at", { ascending: false }),
       supabase.auth.getUser()
     ]);
     if (orgResult.error) setError(orgResult.error.message);
     else setOrganization(orgResult.data as Organization);
     if (memberResult.error) setError(memberResult.error.message);
-    else setMembers((memberResult.data ?? []) as Member[]);
+    else setMembers(((memberResult.data ?? []) as Omit<Member, "id">[]).map(row => ({ ...row, id: row.user_id })));
     if (!inviteResult.error) setInvitations((inviteResult.data ?? []) as Invitation[]);
     if (!userResult.error && userResult.data.user) {
       const mine = ((memberResult.data ?? []) as Member[]).find(row => row.user_id === userResult.data.user.id);
@@ -136,7 +136,7 @@ export default function WorkspaceSettings({ organizationId }: { organizationId: 
     <section className="ws-card">
       <div className="ws-heading"><span className="ws-icon"><Users size={18}/></span><div><h2>People & access</h2><p>{members.length} active {members.length === 1 ? "member" : "members"} · Your role: <b>{myRole}</b></p></div><button className="ws-refresh" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh members"><RefreshCw size={15}/></button></div>
       <div className="ws-member-list">
-        {members.length ? members.map(member => <div className="ws-member" key={member.id}><span className="ws-avatar">{member.role.slice(0,1).toUpperCase()}</span><div className="ws-member-meta"><b>{member.user_id === members.find(m => m.user_id === member.user_id)?.user_id ? member.user_id.slice(0,8) : member.user_id.slice(0,8)}</b><small>{member.role === "owner" ? "Workspace owner" : "Member ID"} · Joined {new Date(member.created_at).toLocaleDateString()}</small></div><span className="ws-role">{member.role}</span>
+        {members.length ? members.map(member => <div className="ws-member" key={member.id}><span className="ws-avatar">{member.role.slice(0,1).toUpperCase()}</span><div className="ws-member-meta"><b>{member.email ?? `Member ${member.user_id.slice(0,8)}`}</b><small>{member.role === "owner" ? "Workspace owner" : "Member ID"} · Joined {new Date(member.created_at).toLocaleDateString()}</small></div><span className="ws-role">{member.role}</span>
           {canManage && member.role !== "owner" && <div className="ws-actions"><select aria-label="Member role" value={member.role} disabled={busyId === member.id || (myRole === "admin" && member.role !== "member")} onChange={e => void changeRole(member, e.target.value as "admin" | "member")}><option value="member">Member</option>{myRole === "owner" && <option value="admin">Admin</option>}</select><button onClick={() => void removeMember(member)} disabled={busyId === member.id} aria-label="Remove member"><Trash2 size={15}/></button></div>}
         </div>) : <div className="ws-empty">No active members were found for this workspace.</div>}
       </div>
