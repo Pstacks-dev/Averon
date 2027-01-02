@@ -10,6 +10,7 @@ import JobsModule from "./JobsModule";
 import ApprovalsModule from "./ApprovalsModule";
 import FollowupsModule from "./FollowupsModule";
 import WorkspaceSettings from "./WorkspaceSettings";
+import NotificationCenter from "./NotificationCenter";
 import { supabase } from "./lib/supabase";
 import { Activity, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, CreditCard, FileText, LayoutDashboard, LogOut, Menu, Package, RefreshCw, Search, Settings, ShieldCheck, Users, X } from "lucide-react";
 
@@ -74,7 +75,7 @@ export default function Dashboard({ email, organizationId, onSignOut }: { email:
     </aside>
     {open && <button className="scrim" onClick={() => setOpen(false)}/>}
     <main>
-      <header><button className="hamb" onClick={() => setOpen(true)}><Menu/></button><div className="crumb">Workspace <i>/</i> <b>{active}</b></div><div className="tools"><label className="search"><Search size={16}/><input placeholder="Search this workspace…" value={search} onChange={event => setSearch(event.target.value)}/></label><button className="bell" aria-label="Notifications"><Bell/></button><span className="avatar">{initials}</span></div></header>
+      <header><button className="hamb" onClick={() => setOpen(true)}><Menu/></button><div className="crumb">Workspace <i>/</i> <b>{active}</b></div><div className="tools"><label className="search"><Search size={16}/><input placeholder="Search this workspace…" value={search} onChange={event => setSearch(event.target.value)}/></label><NotificationCenter/><span className="avatar">{initials}</span></div></header>
       <section className="page">
         <div className="intro"><div><label>{active === "Settings" ? "WORKSPACE ADMINISTRATION" : "LIVE WORKSPACE DATA"}</label><h1>{active === "Overview" ? "Your business, in view." : active}</h1><p>{active === "Overview" ? "A current snapshot of activity across your workspace." : active === "Settings" ? "Workspace profile, people and access controls." : "This workspace module is being connected to live records."}</p></div><button className="primary" onClick={refresh} disabled={refreshing}><RefreshCw size={14}/> {refreshing ? "Refreshing…" : "Refresh data"}</button></div>
         {error && <div className="auth-error" role="alert">{error}</div>}
