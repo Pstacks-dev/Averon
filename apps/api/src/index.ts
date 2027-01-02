@@ -1,9 +1,5 @@
-import app from "./app";
+import { createApp } from "./app";
 
-const port = Number(process.env.PORT ?? 3001);
-console.log(`Averon API listening on http://localhost:${port}`);
-
-export default {
-  port,
-  fetch: app.fetch,
-};
+// Vercel detects the default-exported Hono application and routes requests to it.
+const app = createApp();
+export default app;
