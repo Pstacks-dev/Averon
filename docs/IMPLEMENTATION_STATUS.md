@@ -41,7 +41,7 @@ Last updated: 2027-01-02
 - GitHub Actions run for commit `20d04b09cd37b0016ef2e7a90772fe39c6e90cd2`: dependency installation, workspace TypeScript checks and workspace builds all passed.
 - Supabase migrations for workspace settings, invitations, role enforcement, onboarding policy hardening, member listing and column-level grants were applied successfully to the Averon project.
 - Live database introspection confirmed the invitation table, RLS policies, authenticated-only RPC execute grants and owner/admin delete-policy coverage.
-- Vercel production deployment for the latest workspace-member UI commit was still building at the time of this update. The immediately preceding deployment was READY.
+- Vercel production deployment for the latest workspace-member UI commit (20d04b09cd37b0016ef2e7a90772fe39c6e90cd2) is READY. The later documentation-only commit triggered a separate production deployment that was still building at the time of this update.
 - No interactive multi-account invitation acceptance or member-role end-to-end test has been run yet; the live project currently has no workspace membership rows to exercise those paths.
 
 ## Remaining implementation phases
