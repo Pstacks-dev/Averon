@@ -56,7 +56,7 @@ Last updated: 2027-01-02
 - RLS is enabled on `organization_invitations` and `notifications`; existing organization/business tables retain their current RLS policies.
 - Organization settings updates are restricted by column-level grants.
 - Business-record deletes are limited to active owners/admins; membership writes are limited to secure RPCs except for first-owner onboarding.
-- Security-definer RPCs use an empty search path and schema-qualified references. The six workspace RPCs have caller/role checks, but remain flagged by Supabase's linter because authenticated users can execute security-definer functions. Review and consider moving privileged routines out of the exposed schema.
+- Security-definer RPCs use an empty search path and schema-qualified references. The seven workspace RPCs have caller/role checks, but remain flagged by Supabase's linter because authenticated users can execute security-definer functions. Review and consider moving privileged routines out of the exposed schema.
 - Supabase security checks still report leaked-password protection disabled. This is an outstanding Auth dashboard setting.
 - Organization isolation needs adversarial multi-account testing; RLS presence alone is not proof that all cross-tenant paths are safe. The current SQL regression checks validate catalog-level grants, RLS enablement and invitation validation, but do not replace two-account authorization tests.
 - Rate limiting, backup/restore, alerting/error monitoring and incident response have not been fully configured or verified.
