@@ -177,7 +177,10 @@ export default function AuthScreen({ initialMode = "signin", onBackToLanding }: 
         <p className="auth-subtitle">{mode === "verify" ? <>Enter the six-digit code sent to <strong>{email}</strong>.</> : subtitle}</p>
         {!supabase && <div className="auth-warning">Authentication is not configured. Please contact the workspace administrator.</div>}
 
-        {mode === "signup" && <form onSubmit={submitSignup} className="auth-form-grid">
+        {mode === "signup" && <>
+          <button className="auth-google auth-signup-google" type="button" onClick={signInWithGoogle} disabled={busy || !supabase}>{busyAction === "google" ? <LoadingCircle/> : <GoogleMark/>}<span>Continue with Google</span></button>
+          <div className="auth-divider"><span>or create account with email</span></div>
+          <form onSubmit={submitSignup} className="auth-form-grid">
           <label className="field"><span>Full name</span><div><UserRound size={16}/><input value={fullName} onChange={event => setFullName(event.target.value)} autoComplete="name" placeholder="Your full name" required maxLength={100} disabled={busy}/></div></label>
           <label className="field"><span>Email address</span><div><Mail size={16}/><input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" placeholder="you@company.com" required disabled={busy}/></div></label>
           <label className="field"><span>Business name</span><div><Building2 size={16}/><input value={businessName} onChange={event => setBusinessName(event.target.value)} placeholder="Your business name" required minLength={2} maxLength={120} disabled={busy}/></div></label>
@@ -193,7 +196,8 @@ export default function AuthScreen({ initialMode = "signin", onBackToLanding }: 
           {error && <div className="auth-error auth-field-full" role="alert">{error}</div>}
           <button className="auth-submit auth-field-full" type="submit" disabled={busy || !supabase || !fullName.trim() || !email.trim() || businessName.trim().length < 2 || !businessType || !strongPassword || password !== confirmPassword}>{busyAction === "send" ? <><LoadingCircle/> Creating account…</> : <>Create account <ArrowRight size={17}/></>}</button>
           <div className="auth-switch auth-field-full">Already have an account? <button type="button" disabled={busy} onClick={() => switchMode("signin")}>Sign in</button></div>
-        </form>}
+          </form>
+        </>}
 
         {mode === "signin" && <>
           <button className="auth-google" type="button" onClick={signInWithGoogle} disabled={busy || !supabase}>{busyAction === "google" ? <LoadingCircle/> : <GoogleMark/>}<span>Continue with Google</span></button>
