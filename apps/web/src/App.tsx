@@ -92,7 +92,7 @@ export default function App() {
       }
     });
     return () => { active = false; };
-  }, [session, inviteToken, inviteStatus]);
+  }, [session, inviteToken]);
 
   const inviteQuery = inviteToken ? `?invite=${encodeURIComponent(inviteToken)}` : "";
   const openAuth = (mode: AuthMode) => {
