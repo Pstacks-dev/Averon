@@ -12,7 +12,7 @@ import FollowupsModule from "./FollowupsModule";
 import WorkspaceSettings from "./WorkspaceSettings";
 import NotificationCenter from "./NotificationCenter";
 import { supabase } from "./lib/supabase";
-import { Activity, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, CreditCard, FileText, LayoutDashboard, LogOut, Menu, Package, RefreshCw, Search, Settings, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, ArrowUpRight, BriefcaseBusiness, CalendarDays, ChevronDown, CreditCard, FileText, LayoutDashboard, LogOut, Menu, Package, RefreshCw, Search, Settings, ShieldCheck, Users, X } from "lucide-react";
 
 const nav = [["Overview", LayoutDashboard], ["Customers", Users], ["Appointments", CalendarDays], ["Quotations", FileText], ["Payments", CreditCard], ["Inventory", Package], ["Jobs", BriefcaseBusiness], ["Approvals", ShieldCheck], ["Follow-ups", Activity]] as const;
 type Metrics = { customers: number; appointments: number; jobs: number; revenue: number; outstanding: number };
