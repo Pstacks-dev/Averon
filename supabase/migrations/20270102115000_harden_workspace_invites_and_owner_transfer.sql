@@ -1,0 +1,3 @@
+-- Harden invitation validation, restrict browser-visible invitation columns,
+-- serialize membership changes, and support explicit ownership transfer.
+-- See the applied database migration for the complete SQL definition.
