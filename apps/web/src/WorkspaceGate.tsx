@@ -7,7 +7,7 @@ import "./WorkspaceGate.css";
 type Membership = { organization_id: string; role: string; organizations: { id: string; name: string; currency_code: string } | null };
 
 export default function WorkspaceGate({ userId, onReady }: { userId: string; onReady: (organizationId: string) => void }) {
-  const [name, setName] = useState(() => String(supabase?.auth.getUser ? "" : ""));
+  const [name, setName] = useState("");
   const [businessType, setBusinessType] = useState("");
   const [businessDescription, setBusinessDescription] = useState("");
   const [memberships, setMemberships] = useState<Membership[]>([]);
