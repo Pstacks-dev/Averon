@@ -217,7 +217,7 @@ export default function AuthScreen({ initialMode = "signin", onBackToLanding }: 
           {error && <div className="auth-error" role="alert">{error}</div>}
           {message && <div className="auth-success" role="status">{message}</div>}
           <button className="auth-submit" disabled={busy || code.join("").length !== 6}>{busyAction === "verify" ? <><LoadingCircle/> Verifying…</> : <>Verify email <ArrowRight size={17}/></>}</button>
-          <div className="otp-actions"><button type="button" disabled={busy} onClick={() => { setCode(["","","","","",""]); setMode("signup"); clearNotices(); }}>Change details</button><button type="button" disabled={busy || resendIn > 0} onClick={() => void resendCode()}>{busyAction === "resend" ? "Sending…" : resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}</button></div>
+          <div className="otp-actions"><button type="button" disabled={busy} onClick={() => { setCode(["","","","","",""]); setMode(pendingFlow === "signup" ? "signup" : "signin"); clearNotices(); }}>Change details</button><button type="button" disabled={busy || resendIn > 0} onClick={() => void resendCode()}>{busyAction === "resend" ? "Sending…" : resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}</button></div>
         </form>}
       </div>
       <div className="auth-bottom">A clearer way to run your business.</div>
