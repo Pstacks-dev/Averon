@@ -20,13 +20,17 @@ Last updated: 2027-01-02
 ## Workspace settings, invitations and roles
 
 - Workspace settings screen supports name, currency and timezone updates. Database grants limit updates to those columns; only active owners/admins can save them.
+- Workspace ownership can now be explicitly transferred to another active member. The previous owner becomes an admin; the operation is atomic and protected by an organization-scoped transaction lock.
+- Membership role changes and removals use the same organization-scoped transaction lock, preventing concurrent owner removals/demotions from racing the last-owner check.
+- Invitation email validation was corrected and verified against a normal email address. Browser clients can no longer select the stored invitation token hash; only safe invitation display columns are granted.
 - Active workspace members and their email addresses are listed through an authorization-checked RPC.
 - Roles are owner, admin and member. Owners can manage admin/member access; admins can invite and remove members but cannot grant admin access or change owner/admin membership; members cannot manage workspace settings or membership.
 - Members retain read/create/update access to business records. Deletion of business records is restricted to owners and admins.
 - First-owner onboarding remains available through a narrow RLS policy that only permits the authenticated organization creator to add their own active owner membership.
 - Invitations are generated as one-time, 7-day links. The token is stored as a SHA-256 hash, acceptance requires a signed-in account whose email exactly matches the invitation, and owners/admins can revoke pending invitations.
 - Invitation links are not emailed automatically. The inviter must copy the generated link and send it to the invited person.
-- Membership changes and invitation actions run through narrowly scoped authenticated RPCs with server-side role checks. No service-role key is used in the browser.
+- Membership changes, ownership transfer and invitation actions run through narrowly scoped authenticated RPCs with server-side role checks. Anonymous execution is revoked; private helper functions are not exposed to anon/public. No service-role key is used in the browser.
+- The settings UI now exposes ownership transfer to owners and hides admin-only-inaccessible member actions from admins.
 
 ## Notifications
 
@@ -54,7 +58,7 @@ Last updated: 2027-01-02
 - Business-record deletes are limited to active owners/admins; membership writes are limited to secure RPCs except for first-owner onboarding.
 - Security-definer RPCs use an empty search path and schema-qualified references. The six workspace RPCs have caller/role checks, but remain flagged by Supabase's linter because authenticated users can execute security-definer functions. Review and consider moving privileged routines out of the exposed schema.
 - Supabase security checks still report leaked-password protection disabled. This is an outstanding Auth dashboard setting.
-- Organization isolation needs adversarial multi-account testing; RLS presence alone is not proof that all cross-tenant paths are safe.
+- Organization isolation needs adversarial multi-account testing; RLS presence alone is not proof that all cross-tenant paths are safe. The current SQL regression checks validate catalog-level grants, RLS enablement and invitation validation, but do not replace two-account authorization tests.
 - Rate limiting, backup/restore, alerting/error monitoring and incident response have not been fully configured or verified.
 
 ## Automated validation
