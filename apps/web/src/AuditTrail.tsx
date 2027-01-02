@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Search, History, RefreshCw } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import "./AuditTrail.css";
 
 type AuditEvent = { id: string; entity_table: string; entity_id: string; action: "INSERT" | "UPDATE" | "DELETE"; actor_id: string | null; created_at: string };
 
