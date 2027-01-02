@@ -3,6 +3,7 @@ import type { FormEvent, ClipboardEvent, KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Mail, ShieldCheck, Sparkles, Eye, EyeOff, Building2, UserRound } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import BrandMark from "./BrandMark";
+import "./AuthScreen.css";
 
 type Mode = "signin" | "signup" | "verify";
 type PendingFlow = "signup" | "signin";
