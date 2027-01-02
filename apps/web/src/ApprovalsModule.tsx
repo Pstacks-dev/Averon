@@ -15,7 +15,7 @@ export default function ApprovalsModule({ organizationId }: { organizationId: st
   const [jobId, setJobId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [fileUrl, setFileUrl] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [query, setQuery] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -42,10 +42,29 @@ export default function ApprovalsModule({ organizationId }: { organizationId: st
     event.preventDefault();
     if (!supabase || saving) return;
     setSaving(true); setError(""); setNotice("");
-    const { error: insertError } = await supabase.from("deliverables").insert({ organization_id: organizationId, job_id: jobId, title: title.trim(), description: description.trim() || null, file_url: fileUrl.trim() || null, status: "draft" });
-    if (insertError) setError(insertError.message);
-    else { setShowForm(false); setTitle(""); setDescription(""); setFileUrl(""); setNotice("Deliverable added."); await load(); }
-    setSaving(false);
+    let uploadedPath: string | null = null;
+    try {
+      if (selectedFile) {
+        if (selectedFile.size > 20 * 1024 * 1024) throw new Error("Files must be 20 MB or smaller.");
+        const safeName = selectedFile.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-100);
+        uploadedPath = `${organizationId}/deliverables/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage.from("organization-files").upload(uploadedPath, selectedFile, { contentType: selectedFile.type || "application/octet-stream", upsert: false });
+        if (uploadError) throw uploadError;
+      }
+      const { error: insertError } = await supabase.from("deliverables").insert({ organization_id: organizationId, job_id: jobId, title: title.trim(), description: description.trim() || null, file_url: uploadedPath, status: "draft" });
+      if (insertError) throw insertError;
+      setShowForm(false); setTitle(""); setDescription(""); setSelectedFile(null); setNotice("Deliverable added."); await load();
+    } catch (cause) {
+      if (uploadedPath) await supabase.storage.from("organization-files").remove([uploadedPath]);
+      setError(cause instanceof Error ? cause.message : "Unable to save this deliverable.");
+    } finally { setSaving(false); }
+  }
+
+  async function openFile(item: Deliverable) {
+    if (!supabase || !item.file_url) return;
+    const { data, error: fileError } = await supabase.storage.from("organization-files").createSignedUrl(item.file_url, 300);
+    if (fileError || !data?.signedUrl) { setError("This file could not be opened. Check your workspace access and try again."); return; }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   }
 
   async function requestApproval(item: Deliverable) {
@@ -77,11 +96,11 @@ export default function ApprovalsModule({ organizationId }: { organizationId: st
       <label>Related job<select value={jobId} onChange={event => setJobId(event.target.value)} required disabled={saving}><option value="">Choose a job</option>{jobs.map(job => <option key={job.id} value={job.id}>{job.title}</option>)}</select></label>
       <label>Deliverable title<input value={title} onChange={event => setTitle(event.target.value)} required disabled={saving}/></label>
       <label>Description<textarea rows={3} value={description} onChange={event => setDescription(event.target.value)} disabled={saving}/></label>
-      <label>File or preview URL<input type="url" value={fileUrl} onChange={event => setFileUrl(event.target.value)} placeholder="https://…" disabled={saving}/></label>
+      <label>Attach a file (optional)<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.docx,.xlsx" onChange={event => setSelectedFile(event.target.files?.[0] ?? null)} disabled={saving}/><small className="approval-file-hint">{selectedFile ? `${selectedFile.name} · ${(selectedFile.size / 1024 / 1024).toFixed(1)} MB` : "PDF, images, text, Word or Excel · 20 MB maximum"}</small></label>
       <div className="customer-form-actions"><button type="button" onClick={() => setShowForm(false)} disabled={saving}>Cancel</button><button className="primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Add deliverable"}</button></div>
     </form>}
     <div className="customers-list-head"><div><h2>Deliverables</h2><p>{deliverables.length} items · {approvals.filter(item => item.status === "pending").length} awaiting review</p></div></div>
-    {deliverables.length ? <div className="deliverable-list">{deliverables.map(item => <article className="deliverable-card" key={item.id}><div className="deliverable-icon"><FileCheck2 size={18}/></div><div className="deliverable-info"><b>{item.title}</b><span>{item.jobs?.title ?? "Job"} · {item.status.replaceAll("_"," ")}</span>{item.description && <p>{item.description}</p>}{item.file_url && <a href={item.file_url} target="_blank" rel="noreferrer">Open deliverable</a>}</div>{item.status === "draft" || item.status === "revision_requested" ? <button className="primary" onClick={() => void requestApproval(item)}>Request approval</button> : <span className="dashboard-status">{item.status.replaceAll("_"," ")}</span>}</article>)}</div> : <div className="customers-empty"><FileCheck2 size={25}/><h3>No deliverables yet</h3><p>Add work products to a job, then request review and record the approval outcome.</p></div>}
+    {deliverables.length ? <div className="deliverable-list">{deliverables.map(item => <article className="deliverable-card" key={item.id}><div className="deliverable-icon"><FileCheck2 size={18}/></div><div className="deliverable-info"><b>{item.title}</b><span>{item.jobs?.title ?? "Job"} · {item.status.replaceAll("_"," ")}</span>{item.description && <p>{item.description}</p>}{item.file_url && <button type="button" className="deliverable-file" onClick={() => void openFile(item)}>Open private file</button>}</div>{item.status === "draft" || item.status === "revision_requested" ? <button className="primary" onClick={() => void requestApproval(item)}>Request approval</button> : <span className="dashboard-status">{item.status.replaceAll("_"," ")}</span>}</article>)}</div> : <div className="customers-empty"><FileCheck2 size={25}/><h3>No deliverables yet</h3><p>Add work products to a job, then request review and record the approval outcome.</p></div>}
     <div className="customers-list-head"><div><h2>Approval requests</h2><p>Review and respond to submitted deliverables</p></div></div>
     {filtered.length ? <div className="approval-list">{filtered.map(row => <article className="approval-row" key={row.id}><div><b>{row.deliverables?.title ?? "Deliverable"}</b><small>{row.deliverables?.jobs?.title ?? "Job"} · requested {new Date(row.requested_at).toLocaleDateString()}</small>{row.feedback && <p>{row.feedback}</p>}</div><span className="dashboard-status">{row.status.replaceAll("_"," ")}</span>{row.status === "pending" && <div className="approval-actions"><button onClick={() => void decide(row,"approved")}><Check size={14}/> Approve</button><button onClick={() => void decide(row,"revision_requested")}><RotateCcw size={14}/> Request revision</button></div>}</article>)}</div> : <div className="dashboard-empty">No approval requests have been submitted.</div>}
   </section>;
